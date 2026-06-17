@@ -1,0 +1,73 @@
+﻿@model CardUpdateViewModel
+@{
+    ViewData["Title"] = "Update";
+}
+<!-- Layout wrapper -->
+<div class="content-wrapper">
+    <div class="container-xxl flex-grow-1 container-p-y">
+        <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light">Kartlar/</span>Kart Ekleme Sayfası</h4>
+        <div class="row">
+            <div class="col-xl">
+                <div class="card mb-4">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Kart Güncelleme Sayfası</h5>
+                    </div>
+                    <div class="card-body">
+                        <form method="post" asp-controller="UserCard" asp-action="Update">
+                            <input type="hidden" asp-for="UpdateDto.Id" />
+                            <input type="hidden" asp-for="IdentityNumber" />
+                            <div class="mb-3">
+                                <label class="form-label" for="basic-default-fullname">Kaydedilecek Kart Adı</label>
+                                <input asp-for="UpdateDto.CardName" type="text" class="form-control" placeholder="Kaydedilecek Kart Adı" />
+                                <span asp-validation-for="UpdateDto.CardName" class="text-danger"></span>
+
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label" for="basic-default-fullname">Kart Numarası</label>
+                                <input asp-for="UpdateDto.CardNumber" type="text" class="form-control" placeholder="Kart Numarası" />
+                                <span asp-validation-for="UpdateDto.CardNumber" class="text-danger"></span>
+
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="basic-default-company">Kart Sahibinin Adı</label>
+                                <input asp-for="UpdateDto.CardHolderName" type="text" class="form-control" placeholder="Kart Sahibinin Adı Soyadı" />
+                                <span asp-validation-for="UpdateDto.CardHolderName" class="text-danger"></span>
+
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="basic-default-company">Kart Sahibinin Soyadı</label>
+                                <input asp-for="UpdateDto.CardHolderLastName" type="text" class="form-control" placeholder="Kart Sahibinin Adı Soyadı" />
+                                <span asp-validation-for="UpdateDto.CardHolderLastName" class="text-danger"></span>
+
+                            </div>
+                            <div class="mb-3">
+                                <label for="exampleFormControlSelect1" class="form-label">Kart Tipi</label>
+                                <select asp-for="UpdateDto.Type" asp-items="Html.GetEnumSelectList<EntitiyLayer.Enums.CardType>()" class="form-select" aria-label="Default select example">
+                                    <option>Lütfen kart tipini seçiniz...</option>
+                                </select>
+                                <span asp-validation-for="UpdateDto.Type" class="text-danger"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label" for="basic-default-company">Kimlik Numarası</label>
+                                <div class="form-control-plaintext border p-2 bg-light">
+                                    @Model.IdentityNumber
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-warning">Değişiklikleri Kaydet</button>
+                            <a asp-controller="UserCard" asp-action="Update" asp-route-id="@Model.UpdateDto.Id" class="btn btn-secondary">
+                                Vazgeç
+                            </a>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="content-backdrop fade"></div>
+</div>
+<!-- Overlay -->
+<div class="layout-overlay layout-menu-toggle"></div>

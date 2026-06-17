@@ -1,0 +1,178 @@
+﻿@{
+    ViewData["Title"] = "Cashback & Kampanya Yönetimi";
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="fw-bold py-3 mb-0"><span class="text-muted fw-light">Ayarlar /</span> Cashback Kampanyaları</h4>
+        <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addCampaignModal">
+            <i class="bx bx-plus me-1"></i> Yeni Kural Ekle
+        </button>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-3">
+            <div class="table-responsive">
+                <table id="campaignTable" class="table table-hover align-middle w-100">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Kampanya Adı</th>
+                            <th>Min. Yatırım</th>
+                            <th>Max. Yatırım</th>
+                            <th>Kazanç (%)</th>
+                            <th>Durum</th>
+                            <th>İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="addCampaignModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Yeni Cashback Kuralı Tanımla</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="/Admin/Campaign/Create" method="post">
+                <input type="hidden" name="Id" value="0" />
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Kampanya Adı</label>
+                        <input type="text" name="Name" class="form-control" placeholder="Örn: Hafta Sonu Bonusu" required />
+                    </div>
+                    <div class="row">
+                        <div class="col-6 mb-3">
+                            <label class="form-label">Min. Yatırım (₺)</label>
+                            <input type="number" name="MinDepositAmount" class="form-control" value="0" required />
+                        </div>
+                        <div class="col-6 mb-3">
+                            <label class="form-label">Max. Yatırım (₺)</label>
+                            <input type="number" name="MaxRewardLimit" class="form-control" value="1000" required />
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Geri İade Yüzdesi (%)</label>
+                        <input type="number" name="RewardPercentage" class="form-control" placeholder="10" required />
+                    </div>
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" name="IsActive" value="true" checked>
+                        <label class="form-check-label">Kural Aktif Olsun</label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Vazgeç</button>
+                    <button type="submit" class="btn btn-primary">Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" />
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            $('#campaignTable').DataTable({
+                "serverSide": true,
+                "processing": true,
+                "lengthChange": false,
+                "ajax": {
+                    "url": "/Admin/Campaign/GetCampaignsData",
+                    "type": "POST"
+                },
+                "language": { "url": "//cdn.datatables.net/plug-ins/1.13.6/i18n/tr.json" },
+                "dom": '<"row px-3 py-2"<"col-12 d-flex justify-content-end"f>>' +
+                       't' +
+                       '<"row px-3 py-3"<"col-md-6"i><"col-md-6 d-flex justify-content-end"p>>',
+                "columns": [
+                    { "data": "id" },
+                    { "data": "name", "className": "fw-bold" },
+                    { "data": "minDepositAmount", "render": function(data) { return data + " ₺"; } },
+                    { "data": "maxRewardLimit", "render": function(data) { return data + " ₺"; } },
+                    { "data": "rewardPercentage", "render": function(data) { return `<span class="badge bg-label-primary"> %${data}</span>`; } },
+                    {
+                        "data": "isActive",
+                        "render": function(data) {
+                            return data ? '<span class="badge bg-success">Aktif</span>' : '<span class="badge bg-danger">Pasif</span>';
+                        }
+                    },
+                    {
+                        "data": "id",
+                        "render": function(data) {
+                            return `<div class="d-inline-flex">
+                                        <button class="btn btn-sm btn-icon btn-warning me-2" onclick="editCampaign(${data})">
+                                            <i class="bx bx-edit"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-icon btn-danger" onclick="deleteCampaign(${data})"><i class="bx bx-trash"></i></button>
+                                    </div>`;
+                        }
+                    }
+                ]
+            });
+        });
+
+                $('#addCampaignModal form').on('submit', function (e) {
+            e.preventDefault(); // Sayfa yenilenmesin
+
+            var formData = $(this).serialize();
+            // Gizli inputtaki ID 0 ise Ekleme, değilse Güncelleme işlemidir
+            var campaignId = $('input[name="Id"]').val() || "0";
+            var actionUrl = campaignId == "0" ? '/Admin/Campaign/Create' : '/Admin/Campaign/Update';
+
+            $.post(actionUrl, formData, function (res) {
+                if (res.success) {
+                    $('#addCampaignModal').modal('hide');
+                    $('#campaignTable').DataTable().ajax.reload(); // Tabloyu anında yenile
+                    alert(res.message); // SweetAlert2 kullanıyorsan burayı Swal.fire ile değiştirebilirsin
+                } else {
+                    // "En fazla 4 kampanya eklenebilir" uyarısı buraya düşecek!
+                    alert("HATA: " + res.message);
+                }
+            });
+        });
+
+        // DÜZENLE (EDIT) BUTONUNA TIKLANINCA
+        function editCampaign(id) {
+            $.get('/Admin/Campaign/GetCampaign', { id: id }, function (data) {
+                // Modalın içindeki inputları, DB'den gelen verilerle doldur
+                // Dikkat: JSON'dan gelen isimler camelCase (küçük harfle başlar)
+                $('input[name="Id"]').val(data.id);
+                $('input[name="Name"]').val(data.name);
+                $('input[name="MinDepositAmount"]').val(data.minDepositAmount);
+                $('input[name="MaxRewardLimit"]').val(data.maxRewardLimit);
+                $('input[name="RewardPercentage"]').val(data.rewardPercentage);
+                $('input[name="IsActive"]').prop('checked', data.isActive);
+
+                $('.modal-title').text('Kampanya Düzenle');
+                $('#addCampaignModal').modal('show');
+            });
+        }
+
+        // SİL (DELETE) BUTONUNA TIKLANINCA
+        function deleteCampaign(id) {
+            if(confirm('Bu kampanyayı silmek istediğinize emin misiniz?')) {
+                $.post('/Admin/Campaign/Delete/' + id, function(res) {
+                    if(res.success) {
+                        $('#campaignTable').DataTable().ajax.reload(); // Sayfayı yenilemeden tabloyu güncelle
+                    }
+                });
+            }
+        }
+
+        // MODAL KAPANINCA FORMU SIFIRLA (Temiz bir sayfa açsın)
+        $('#addCampaignModal').on('hidden.bs.modal', function () {
+            $(this).find('form')[0].reset();
+            $('input[name="Id"]').val("0"); // Çok kritik: ID'yi sıfırlıyoruz ki güncellemede kalmasın
+            $('.modal-title').text('Yeni Cashback Kuralı Tanımla');
+        });
+    </script>
+}

@@ -1,0 +1,112 @@
+﻿@model PresentationLayer.Models.UserUpdateViewModel
+@{
+    ViewData["Title"] = "Index";
+}
+<!-- Layout wrapper -->
+<div class="content-wrapper">
+    <div class="container-xxl flex-grow-1 container-p-y">
+        <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light">Kullanıcılar / </span>Kullanıcı Güncelleme Sayfası</h4>
+        <div class="row">
+            <div class="col-xl">
+                <div class="card mb-4">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Kullanıcı Güncelle</h5> 
+                    </div>
+                    <div class="card-body">
+                        <form method="post" asp-area="Admin" asp-controller="UserTransaction" asp-action="Update">
+                            <input type="hidden" asp-for="UpdateDto.Id" />
+                            <div class="mb-3">
+                                <label class="form-label" for="basic-default-fullname">Kullanıcının Adı</label>
+                                <input asp-for="UpdateDto.FirstName" type="text" class="form-control" id="basic-default-fullname" placeholder="Kullanıcının Adı" />
+                                <span asp-validation-for="UpdateDto.FirstName" class="text-danger"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label" for="basic-default-fullname">Kullanıcının Soyadı</label>
+                                <input asp-for="UpdateDto.LastName" type="text" class="form-control" id="basic-default-fullname" placeholder="Kullanıcının Soyadı" />
+                                <span asp-validation-for="UpdateDto.LastName" class="text-danger"></span>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="basic-default-company">Email</label>
+                                <input asp-for="UpdateDto.Email" type="text" class="form-control" id="basic-default-company" placeholder="Email" />
+                                <span asp-validation-for="UpdateDto.Email" class="text-danger"></span>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="basic-default-company">Kimlik Numarası</label>
+                                <input asp-for="UpdateDto.IdentityNumber" type="text" class="form-control" id="basic-default-company" placeholder="Kimlik Numarası" />
+                                <span asp-validation-for="UpdateDto.IdentityNumber" class="text-danger"></span>
+                            </div>
+                            @* <div class="mb-3">
+                                <label class="form-label" for="basic-default-company">Şifre</label>
+                                <input asp-for="UpdateDto.Password" type="password" class="form-control" id="basic-default-company" placeholder="Şifre" />
+                                <span asp-validation-for="UpdateDto.Password" class="text-danger"></span>
+                            </div>  daha sonradan şifre işlemleri için şifre sıfırlama getireceğiz*@
+                            <div class="mb-3">
+                                <label class="form-label">Kullanıcı Rolü</label>
+                                <select asp-for="UpdateDto.RoleId" asp-items="@Model.RoleList" class="form-select"></select>
+                                <span asp-validation-for="UpdateDto.RoleId" class="text-danger"></span>
+                            </div>
+                            <button type="submit" class="btn btn-success">Kullanıcıyı Güncelle</button>
+                        </form>
+                    </div>
+                </div>
+                @if (Model.UpdateDto.RoleId!=1)
+                {
+                    <div class="card">
+                        <h5 class="card-header">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">Kullanıcının Kayıtlı Kartları</h5>
+                                <a asp-controller="UserCard" asp-Action="Create" asp-route-userId="@Model.UpdateDto.Id" class="btn btn-success">Yeni Kart Ekle</a>
+                            </div>
+                        </h5>
+                        <div class="table-responsive text-nowrap">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Kart Adı</th>
+                                        <th>Kart Tipi</th>
+                                        <th>Kart Numarası</th>
+                                        <th>İşlemler</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="table-border-bottom-0">
+                                    @if (Model.UserCards != null && Model.UserCards.Any())
+                                    {
+                                        @foreach (var item in Model.UserCards)
+                                        {
+                                            <tr>
+                                                <td><i class="fab fa-angular fa-lg text-danger me-3"></i> <strong>@item.CardName</strong></td>
+                                                <td><i class="fab fa-angular fa-lg text-danger me-3"></i> <strong>@item.Type</strong></td>
+                                                <td><span class="badge bg-label-primary me-1">@item.CardNumber</span></td>
+                                                <td>
+                                                    <a asp-controller="UserCard" asp-action="Update" asp-route-id="@item.Id"class="btn btn-warning">Düzenle</a>
+                                                    <form asp-area="Admin" asp-controller="UserCard" asp-action="Delete" asp-route-id="@item.Id" asp-route-userId="@Model.UpdateDto.Id" method="post" style="display:inline-block;">
+                                                        <button type="submit" class="btn btn-danger" onclick="return confirm('Bu kartı silmek istediğinize emin misiniz?');">
+                                                            Sil
+                                                        </button>
+                                                    </form>
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <tr>
+                                            <td colspan="5" class="text-center">Bu kullanıcıya ait henüz bir kart bulunmamaktadır.</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                }
+            </div>
+        </div>
+    </div>
+    <div class="content-backdrop fade"></div>
+</div>
+<!-- Overlay -->
+<div class="layout-overlay layout-menu-toggle"></div>
+
+

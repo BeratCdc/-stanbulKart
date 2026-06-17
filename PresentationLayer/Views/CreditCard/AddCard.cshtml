@@ -1,0 +1,67 @@
+﻿@model BusinessLayer.DTOs.SavedCardAddDto
+
+@* vh-100 veya min-vh-100 kullanarak içeriğin ekranın en az %80'ini kaplamasını sağlıyoruz *@
+<div class="container-xxl flex-grow-1 container-p-y" style="min-height: 80vh;">
+    <div class="row justify-content-center mt-4">
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white border-bottom-0 pt-4 pb-0">
+                    <h5 class="mb-0 text-success"><i class="bx bx-credit-card me-2"></i>Yeni Kart Ekle</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" asp-action="AddCard">
+
+                        <div class="mb-3">
+                            <label class="form-label">Kart Adı (Örn: Maaş Kartım, Garanti Bonus)</label>
+                            <input asp-for="CardAlias" class="form-control" placeholder="Karta bir isim verin" required />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Kart Üzerindeki İsim</label>
+                            <input asp-for="CardHolderName" class="form-control" placeholder="AD SOYAD" required style="text-transform: uppercase;" />
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label">Kart Numarası</label>
+                            <div class="input-group input-group-merge">
+                                <span class="input-group-text"><i class="bx bx-lock-alt text-success"></i></span>
+                                <input asp-for="CardNumber" type="text" class="form-control" placeholder="1111 2222 3333 4444" maxlength="16" required />
+                            </div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-6">
+                                <label class="form-label">Son Kullanma (Ay/Yıl)</label>
+                                <div class="d-flex">
+                                    <select asp-for="ExpireMonth" class="form-select me-2" required>
+                                        <option value="">Ay</option>
+                                        @for (int i = 1; i <= 12; i++)
+                                        {
+                                            <option value="@i.ToString("D2")">@i.ToString("D2")</option>
+                                        }
+                                    </select>
+                                    <span class="fs-4 text-muted mx-1">/</span>
+                                    <select asp-for="ExpireYear" class="form-select ms-2" required>
+                                        <option value="">Yıl</option>
+                                        @for (int i = DateTime.Now.Year; i <= DateTime.Now.Year + 15; i++)
+                                        {
+                                            <option value="@(i.ToString().Substring(2, 2))">@i</option>
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">CVV <i class="bx bx-info-circle text-muted" title="Kartın arkasındaki 3 haneli kod"></i></label>
+                                <input asp-for="CVV" type="password" class="form-control" placeholder="***" maxlength="3" required />
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-success d-grid w-100">
+                            Güvenli Bir Şekilde Kaydet
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

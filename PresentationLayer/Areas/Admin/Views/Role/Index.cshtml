@@ -1,0 +1,118 @@
+﻿@model List<EntitiyLayer.Entities.Role>
+@{
+    ViewData["Title"] = "Yetkilendirme ve Menü Yönetimi";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+
+    // ViewBag'den gelen menü listesini yakalıyoruz
+    var menus = ViewBag.Menus as List<EntitiyLayer.Entities.Menu>;
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+    <h4 class="fw-bold py-3 mb-4">
+        <span class="text-muted fw-light">Sistem Ayarları /</span> Yetki ve Menü Yönetimi
+    </h4>
+
+    <div class="row">
+        <div class="col-12 mb-5">
+            <div class="card shadow-sm">
+                <div class="card-header bg-label-primary border-bottom mb-2">
+                    <h5 class="card-title mb-0 text-primary">
+                        <i class="bx bx-check-shield me-2"></i> Sistem Rolleri
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive text-nowrap">
+                        <table class="table table-hover border rounded">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="fw-bold">#ID</th>
+                                    <th class="fw-bold">Rol Adı</th>
+                                    <th class="fw-bold text-end">İşlemler</th>
+                                </tr>
+                            </thead>
+                            <tbody class="table-border-bottom-0">
+                                @foreach (var item in Model)
+                                {
+                                    <tr class="transition-all hover-row">
+                                        <td><strong>@item.Id</strong></td>
+                                        <td>
+                                            @{
+                                                string badgeColor = item.Id == 1 ? "bg-label-danger" : (item.Id == 2 ? "bg-label-info" : "bg-label-warning");
+                                            }
+                                            <span class="badge @badgeColor px-3 py-2" style="letter-spacing: 1px;">@item.RoleName.ToUpper()</span>
+                                        </td>
+                                        <td class="text-end">
+                                            <a href="/Admin/RoleMenu/AssignMenu/@item.Id" class="btn btn-sm btn-primary shadow-sm transition-all hover-btn">
+                                                <i class="bx bx-shield-quarter me-1"></i> Yetkileri Düzenle
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-label-success border-bottom d-flex justify-content-between align-items-center mb-2">
+                    <h5 class="card-title mb-0 text-success">
+                        <i class="bx bx-list-ul me-2"></i> Sistem Menü Modülleri
+                    </h5>
+                    <a href="/Admin/Role/Create" class="btn btn-sm btn-success shadow-sm">
+                        <i class="bx bx-plus-circle me-1"></i> Yeni Menü Modülü Ekle
+                    </a>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive text-nowrap">
+                        <table class="table table-hover border rounded">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="fw-bold">Menü Adı</th>
+                                    <th class="fw-bold">Bağlantı (URL)</th>
+                                    <th class="fw-bold">Alan (Area)</th>
+                                    <th class="fw-bold text-end">İşlemler</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (menus != null)
+                                {
+                                    foreach (var item in menus)
+                                    {
+                                        <tr class="transition-all hover-row">
+                                            <td><i class="@item.Icon me-2 text-primary"></i> <strong>@item.Title</strong></td>
+                                            <td><code>@item.Url</code></td>
+                                            <td><span class="badge bg-label-secondary">@item.Area</span></td>
+                                            <td class="text-end">
+                                                <a href="/Admin/Role/EditMenu/@item.Id" class="btn btn-sm btn-outline-warning"><i class="bx bx-edit-alt"></i></a>
+                                                <a href="/Admin/Role/Delete/@item.Id" class="btn btn-sm btn-outline-danger"><i class="bx bx-trash"></i></a>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .transition-all {
+        transition: all 0.2s ease-in-out;
+    }
+
+    .hover-row:hover {
+        box-shadow: inset 4px 0 0 #696cff;
+        background-color: rgba(105, 108, 255, 0.03) !important;
+    }
+
+    .hover-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 .25rem .75rem rgba(105,108,255,.3) !important;
+    }
+</style>

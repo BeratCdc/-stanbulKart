@@ -1,0 +1,111 @@
+﻿@model UserProfileViewModel
+
+<div class="container-xxl flex-grow-1 container-p-y">
+    <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light">Hesap Ayarları /</span> Profilim</h4>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card mb-4 shadow-sm border-0">
+                <h5 class="card-header bg-label-primary"><i class="bx bx-user me-2"></i>Kişisel Bilgiler</h5>
+                <div class="card-body mt-3">
+                    @if (TempData["ProfileSuccess"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible" role="alert">
+                            <i class="bx bx-check-circle me-1"></i> @TempData["ProfileSuccess"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+                    @if (TempData["ProfileError"] != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible" role="alert">
+                            <i class="bx bx-error-circle me-1"></i> @TempData["ProfileError"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+                    <form asp-controller="Profile" asp-action="UpdateProfile" method="post">
+                        <div class="row">
+                            <div class="mb-3 col-md-6">
+                                <label asp-for="FirstName" class="form-label fw-bold">Ad</label>
+                                <input class="form-control" type="text" asp-for="FirstName" required />
+                            </div>
+                            <div class="mb-3 col-md-6">
+                                <label asp-for="LastName" class="form-label fw-bold">Soyad</label>
+                                <input class="form-control" type="text" asp-for="LastName" required />
+                            </div>
+                            <div class="mb-4 col-md-12">
+                                <label asp-for="Email" class="form-label fw-bold">E-Posta Adresi</label>
+                                <div class="input-group input-group-merge">
+                                    <span class="input-group-text"><i class="bx bx-envelope"></i></span>
+                                    <input class="form-control" type="email" asp-for="Email" required />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-2 text-end">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bx bx-save me-1"></i> Değişiklikleri Kaydet
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card mb-4 shadow-sm border-0">
+                <h5 class="card-header bg-label-warning"><i class="bx bx-lock-alt me-2"></i>Güvenlik ve Şifre</h5>
+
+                <div class="card-body mt-3">
+                    @if (TempData["PasswordSuccess"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible" role="alert">
+                            <i class="bx bx-check-circle me-1"></i> @TempData["PasswordSuccess"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+                    @if (TempData["PasswordError"] != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible" role="alert">
+                            <i class="bx bx-error-circle me-1"></i> @TempData["PasswordError"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+
+                    <form asp-controller="Profile" asp-action="ChangePassword" method="post">
+
+                        <div class="mb-3 form-password-toggle">
+                            <label class="form-label fw-bold" asp-for="CurrentPassword">Mevcut Şifreniz</label>
+                            <div class="input-group input-group-merge">
+                                <span class="input-group-text"><i class="bx bx-key"></i></span>
+                                <input type="password" class="form-control" asp-for="CurrentPassword" placeholder="&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;" required />
+                            </div>
+                        </div>
+
+                        <hr class="my-4" />
+
+                        <div class="mb-3 form-password-toggle">
+                            <label class="form-label fw-bold text-warning" asp-for="NewPassword">Yeni Şifre</label>
+                            <div class="input-group input-group-merge">
+                                <span class="input-group-text"><i class="bx bx-lock-open-alt"></i></span>
+                                <input type="password" class="form-control" asp-for="NewPassword" placeholder="&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;" required minlength="6" />
+                            </div>
+                        </div>
+
+                        <div class="mb-4 form-password-toggle">
+                            <label class="form-label fw-bold text-warning" asp-for="ConfirmNewPassword">Yeni Şifre (Tekrar)</label>
+                            <div class="input-group input-group-merge">
+                                <span class="input-group-text"><i class="bx bx-check-shield"></i></span>
+                                <input type="password" class="form-control" asp-for="ConfirmNewPassword" placeholder="&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;" required minlength="6" />
+                            </div>
+                        </div>
+
+                        <div class="mt-2 text-end">
+                            <button type="submit" class="btn btn-warning">
+                                <i class="bx bx-refresh me-1"></i> Şifreyi Güncelle
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>

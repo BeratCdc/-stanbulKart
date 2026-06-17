@@ -1,0 +1,136 @@
+﻿@{
+    ViewData["Title"] = "_Navbar";
+}
+<nav class="layout-navbar container-xxl navbar navbar-expand-xl navbar-detached align-items-center bg-navbar-theme"
+     id="layout-navbar">
+    <div class="layout-menu-toggle navbar-nav align-items-xl-center me-3 me-xl-0 d-xl-none">
+        <a class="nav-item nav-link px-0 me-xl-4" href="javascript:void(0)">
+            <i class="bx bx-menu bx-sm"></i>
+        </a>
+    </div>
+
+    <div class="navbar-nav-right d-flex align-items-center" id="navbar-collapse">
+        <!-- Search -->
+        <div class="navbar-nav align-items-center">
+            <div class="nav-item d-flex align-items-center">
+                <i class="bx bx-search fs-4 lh-0"></i>
+                <input type="text"
+                       class="form-control border-0 shadow-none"
+                       placeholder="Search..."
+                       aria-label="Search..." id="globalSearchInput" />
+            </div>
+        </div>
+        <!-- /Search -->
+
+        <ul class="navbar-nav flex-row align-items-center ms-auto">
+            <!-- Place this tag where you want the button to render. -->
+            @await Component.InvokeAsync("CashbackBalance")
+            <div id="notification-container">
+                @await Component.InvokeAsync("UserNotifications")
+            </div>
+            <!-- User -->
+            <li class="nav-item navbar-dropdown dropdown-user dropdown">
+                <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
+                    <div class="avatar avatar-online">
+                        <img src="sneat-1.0.0/assets/img/avatars/1.png" alt class="w-px-40 h-auto rounded-circle" />
+                    </div>
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li>
+                        <a class="dropdown-item" href="#">
+                            <div class="d-flex">
+                                <div class="flex-shrink-0 me-3">
+                                    <div class="avatar avatar-online">
+                                        <img src="sneat-1.0.0/assets/img/avatars/1.png" alt class="w-px-40 h-auto rounded-circle" />
+                                    </div>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <span class="fw-semibold d-block">@User.Identity.Name</span>
+                                    <small class="text-muted">@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value</small>
+                                </div>
+                            </div>
+                        </a>
+                    </li>
+                    <li>
+                        <div class="dropdown-divider"></div>
+                    </li>
+                    <li>
+                        <a class="dropdown-item" asp-controller="Profile" asp-action="Index">
+                            <i class="bx bx-user me-2"></i>
+                            <span class="align-middle">Profil</span>
+                        </a>
+                    </li>
+
+                    <li>
+                        <div class="dropdown-divider"></div>
+                    </li>
+                    <li>
+                        @if (User.Identity.IsAuthenticated)
+                        {
+                            <a class="dropdown-item" asp-controller="Account" asp-action="Logout">
+                                <i class="bx bx-power-off me-2"></i>
+                                <span class="align-middle">Çıkış Yap</span>
+                            </a>
+                        }
+                    </li>
+                </ul>
+            </li>
+        </ul>
+    </div>
+</nav>
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js"></script>
+
+<input type="hidden" id="currentUserEmailForSignalR" value="@User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value" />
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        var currentUserEmail = document.getElementById("currentUserEmailForSignalR").value;
+
+        // SignalR bağlantısını kuruyoruz (Program.cs'de yazdığımız route)
+        var connection = new signalR.HubConnectionBuilder().withUrl("/notificationHub").build();
+
+        // Sunucudan "ReceiveNotification" sinyali geldiğinde ne olacak?
+        connection.on("ReceiveNotification", function (targetEmail) {
+            console.log("Sunucudan Sinyal Geldi! Hedef Mail: " + targetEmail);
+            console.log("Benim Mailim: " + currentUserEmail);
+            // Eğer gelen sinyaldeki mail, şu an hesaba giren kişinin mailiyle aynıysa:
+            if (currentUserEmail === targetEmail) {
+
+                // 1. Sağ üstte küçük bir Toast (Bildirim) çıkart (SweetAlert kullanıyorsan çok şık durur)
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        toast: true,
+                        position: 'top-end',
+                        icon: 'info',
+                        title: 'Yeni bir bildiriminiz var!',
+                        showConfirmButton: false,
+                        timer: 3000
+                    });
+                }
+
+                // 2. Zili titret ve rozeti güncelle (Basit bir animasyon efekti)
+                let bellIcon = document.querySelector('.bx-bell');
+                if(bellIcon) {
+                    bellIcon.classList.add('bx-tada'); // Sneat temasının titreme animasyonu
+                    setTimeout(() => { bellIcon.classList.remove('bx-tada'); }, 2000);
+                }
+                $.get('/Notification/ReloadNotifications', function (yeniHtml) {
+
+                // Zilin ve menünün bulunduğu kapsayıcıyı (container) bul ve içini yeni HTML ile değiştir.
+                // DİKKAT: _Navbar.cshtml içindeki ViewComponent çağrısını bir id ile sarmalaman gerek!
+                $('#notification-container').html(yeniHtml);
+
+                });          
+            }
+        });
+
+        // Bağlantıyı Başlat
+        connection.start().then(function () {
+            console.log("SignalR Canlı Bildirim Bağlantısı Başarılı!");
+        }).catch(function (err) {
+            return console.error("SignalR Hatası: " + err.toString());
+        });
+    });
+</script>

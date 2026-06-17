@@ -1,0 +1,105 @@
+﻿@model List<EntitiyLayer.Entities.User>
+<div class="container-xxl flex-grow-1 container-p-y">
+    <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light">Kullanıcı İşlemleri /</span> Sistemdeki Kullanıcılar</h4>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-primary d-flex justify-content-between align-items-center rounded-top p-3">
+            <h5 class="mb-0 text-white"><i class="bx bx-group me-2"></i>Kullanıcı Listesi</h5>
+            <div class="d-flex gap-2">
+                <a asp-action="ExportToExcel" class="btn btn-success"><i class="bx bx-file me-1"></i> Excel</a>
+                <a asp-action="Create" class="btn btn-success"><i class="bx bx-user-plus"></i> Yeni Kullanıcı</a>
+            </div>
+        </div>
+
+        <div class="table-responsive text-nowrap p-3">
+            <table class="table table-hover align-middle w-100" id="userTable">
+                <thead>
+                    <tr>
+                        <th># ID</th>
+                        <th>Ad Soyad</th>
+                        <th>E-Posta</th>
+                        <th>Rol</th>
+                        <th class="text-center">Durum</th>
+                        <th>İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" />
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            $('#userTable').DataTable({
+                "serverSide": true,
+                "processing": true,
+                "ajax": {
+                    "url": "/Admin/UserTransaction/GetUsersData",
+                    "type": "POST"
+                },
+                "language": { "url": "//cdn.datatables.net/plug-ins/1.13.6/i18n/tr.json" },
+                "dom": '<"row"<"col-12"f>>t<"row"<"col-12"i><"col-12"p>>',
+                "columns": [
+                    { "data": "id" },
+                    {
+                        "data": null,
+                        "render": function(data, type, row) {
+                            return row.firstName + " " + row.lastName;
+                        }
+                    },
+                    { "data": "email" },
+                    {
+                        "data": "roleId",
+                        "render": function(data) {
+                            if(data === 1) {
+                                return '<span class="badge bg-label-danger"><i class="bx bx-crown me-1"></i> Yönetici</span>';
+                            }
+                            // X: Yeni Eklediğimiz Rol (Veritabanındaki ID'sini buraya yazmalısın. Örn: 3)
+                            else if(data === 3) {
+                                return '<span class="badge bg-label-warning"><i class="bx bx-transfer-alt me-1"></i> Finans Onaycısı</span>';
+                            }
+                            // Geri kalan her şey: Normal Kullanıcı
+                            else {
+                                return '<span class="badge bg-label-info"><i class="bx bx-user me-1"></i> Kullanıcı</span>';
+                            }
+                        }
+                    },
+                    {
+                        "data": "isActive",
+                        "className": "text-center",
+                        "render": function(data, type, row) {
+                            var badge = data ? '<span class="badge bg-label-success mb-1">Aktif</span>' : '<span class="badge bg-label-secondary mb-1">Pasif</span>';
+                            var btnClass = data ? 'btn-outline-danger' : 'btn-outline-success';
+                            var btnText = data ? 'Pasif Yap' : 'Aktif Yap';
+                            var btnIcon = data ? 'bx-lock-alt' : 'bx-lock-open-alt';
+
+                            return `<div>${badge}</div>
+                                    <form action="/Admin/UserTransaction/ChangeStatus/${row.id}" method="post">
+                                        <button type="submit" class="btn btn-xs ${btnClass}">
+                                            <i class="bx ${btnIcon} me-1"></i> ${btnText}
+                                        </button>
+                                    </form>`;
+                        }
+                    },
+                    {
+                        "data": "id",
+                        "render": function(data) {
+                            return `<div class="d-inline-flex">
+                                        <a href="/Admin/UserTransaction/Update/${data}" class="btn btn-sm btn-warning me-2"><i class="bx bx-edit-alt"></i></a>
+                                        <form action="/Admin/UserTransaction/Delete/${data}" method="post" onsubmit="return confirm('Emin misiniz?')">
+                                            <button type="submit" class="btn btn-sm btn-danger"><i class="bx bx-trash"></i></button>
+                                        </form>
+                                    </div>`;
+                        }
+                    }
+                ]
+            });
+        });
+    </script>
+}

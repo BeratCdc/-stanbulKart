@@ -9,7 +9,13 @@
 *.user
 *.userosscache
 *.sln.docstates
-
+# SQLite specific
+*.db
+*.db-shm
+*.db-wal
+# Environment files
+.env
+.env.*
 # User-specific files (MonoDevelop/Xamarin Studio)
 *.userprefs
 

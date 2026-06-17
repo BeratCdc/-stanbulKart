@@ -1,0 +1,120 @@
+﻿@using EntitiyLayer.Entities
+@using EntitiyLayer.Enums
+@model List<CardApplication>
+@{
+    ViewData["Title"] = "Kart Başvuruları";
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+    <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light">Kart İşlemleri /</span> Bekleyen Başvurular</h4>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-primary d-flex justify-content-between align-items-center rounded-top p-3">
+            <h5 class="mb-0 text-white"><i class="bx bx-list-ul me-2"></i>Sistemdeki Kart Başvuruları</h5>
+        </div>
+
+        <div class="table-responsive text-nowrap p-3">
+            <table class="table table-hover align-middle w-100" id="applicationTable">
+                <thead>
+                    <tr>
+                        <th>Kullanıcı Bilgisi</th>
+                        <th>Talep Edilen Kart</th>
+                        <th>Üretilen Numara</th>
+                        <th>Başvuru Tarihi</th>
+                        <th>Durum</th>
+                        <th>İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            // DataTables'ı başlat
+            $('#applicationTable').DataTable({
+                "serverSide": true,      // İşlemlerin sunucuda (Controller'da) yapılacağını belirtir
+                "processing": true,      // Yükleniyor... yazısını açar
+                "lengthChange": false,
+                "ajax": {
+                    "url": "/Admin/AdminCardApplication/GetApplicationsData", // URL'i kendi routing'ine göre kontrol et!
+                    "type": "POST"
+                },
+                "language": { "url": "//cdn.datatables.net/plug-ins/1.13.6/i18n/tr.json" },
+                 "dom": '<"row px-3 py-2"<"col-md-6"l><"col-md-6 d-flex justify-content-end"f>>' +
+        't' +
+        '<"row px-3 py-3"<"col-md-6"i><"col-md-6 d-flex justify-content-end"p>>',
+                "columns": [
+                    {
+                        // 1. Kolon: Kullanıcı Bilgisi
+                        "data": null,
+                        "render": function (data, type, row) {
+                            return `<strong>${row.firstName} ${row.lastName}</strong>`;
+                            // Not: Eğer Email'i de çekmek istiyorsan DTO veya ViewModel üzerinden göndermen gerekir.
+                            // Şu anki SQL sorgumuzda sadece firstName ve lastName var.
+                        }
+                    },
+                    {
+                        // 2. Kolon: Talep Edilen Kart
+                        "data": null,
+                        "render": function (data, type, row) {
+                            return `<strong>${row.cardName}</strong><br /><span class="badge bg-label-secondary">${row.cardType}</span>`;
+                        }
+                    },
+                    {
+                        // 3. Kolon: Üretilen Numara
+                        "data": "generatedCardNumber",
+                        "className": "letter-spacing-1"
+                    },
+                    {
+                        // 4. Kolon: Başvuru Tarihi
+                        "data": "applicationDate",
+                        "render": function(data) {
+                            // C# tarihini düzgün JS formatına çevir
+                            if (data) {
+                                var date = new Date(data);
+                                return date.toLocaleDateString('tr-TR', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+                            }
+                            return "";
+                        }
+                    },
+                    {
+                        // 5. Kolon: Durum (Badge'ler)
+                        "data": "status",
+                        "render": function (data) {
+                            if (data === 1) return '<span class="badge bg-warning"><i class="bx bx-loader bx-spin"></i> Onay Bekliyor</span>'; // Pending
+                            if (data === 2) return '<span class="badge bg-primary">Onaylandı</span>'; // Approved
+                            if (data === 3) return '<span class="badge bg-danger">Reddedildi</span>'; // Rejected
+                            if (data === 4) return '<span class="badge bg-info">Kargoda</span>'; // InTransit
+                            if (data === 5) return '<span class="badge bg-success">Teslim Edildi</span>'; // Delivered
+                            return '<span class="badge bg-secondary">Bilinmiyor</span>';
+                        }
+                    },
+                    {
+                        // 6. Kolon: İşlemler (Onayla / Reddet Butonları)
+                        "data": null,
+                        "render": function (data, type, row) {
+                            // Sadece "Pending (0)" durumunda butonlar çıkar
+                            if (row.status === 1) {
+                                return `<form action="/Admin/AdminCardApplication/Approve/${row.id}" method="post" style="display:inline-block;">
+                                            <button type="submit" class="btn btn-sm btn-success"><i class="bx bx-check"></i> Onayla</button>
+                                        </form>
+                                        <form action="/Admin/AdminCardApplication/Reject/${row.id}" method="post" style="display:inline-block;">
+                                            <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Bu başvuruyu reddetmek istediğinize emin misiniz?');"><i class="bx bx-x"></i> Reddet</button>
+                                        </form>`;
+                            } else {
+                                return '<span class="text-muted"><i class="bx bx-check-double"></i> İşlem Tamamlandı</span>';
+                            }
+                        }
+                    }
+                ]
+            });
+        });
+    </script>
+}

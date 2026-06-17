@@ -1,0 +1,64 @@
+﻿@model List<EntitiyLayer.Entities.SavedCard>
+@{
+    ViewData["Title"] = "Kayıtlı Kartlarım";
+}
+<div class="container-xxl flex-grow-1 container-p-y">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="fw-bold py-3 mb-0">Kayıtlı Kartlarım</h4>
+        <a asp-action="AddCard" class="btn btn-success">
+            <i class="bx bx-plus me-1"></i> Yeni Kart Ekle
+        </a>
+    </div>
+    <div class="alert alert-info d-flex align-items-center" role="alert">
+        <i class="bx bx-trending-up me-2 fs-4"></i>
+        <div>
+            Canlı Dolar Kuru: <strong>@ViewBag.UsdRate ₺</strong>
+        </div>
+    </div>
+    <div class="row">
+        @if (Model.Count == 0)
+        {
+            <div class="col-12 text-center mt-5">
+                <i class="bx bx-credit-card-front text-muted" style="font-size: 5rem;"></i>
+                <p class="mt-3 fs-5 text-muted">Henüz kayıtlı bir kartınız bulunmuyor.</p>
+            </div>
+        }
+        else
+        {
+            @foreach (var item in Model)
+            {
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card h-100 shadow-sm border-0 bg-dark text-white" style="background: linear-gradient(45deg, #2c3e50, #000000);">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-4">
+                                <h5 class="card-title text-white mb-0">@item.CardAlias</h5>
+                                <i class="bx bxl-visa fs-1"></i> @* Şimdilik sabit Visa ikonu *@
+                            </div>
+
+                            @* İŞTE BURASI: Maskelenmiş numara gelecek *@
+                            <h4 class="mb-4 text-center tracking-widest" style="letter-spacing: 3px;">
+                                @item.EncryptedCardNumber
+                            </h4>
+
+                            <div class="d-flex justify-content-between mt-5">
+                                <div>
+                                    <small class="d-block text-muted" style="font-size: 0.7rem;">KART SAHİBİ</small>
+                                    <span class="text-uppercase">@item.CardHolderName</span>
+                                </div>
+                                <div class="text-end">
+                                    <small class="d-block text-muted" style="font-size: 0.7rem;">S.K.T</small>
+                                    <span>@item.ExpireMonth/@item.ExpireYear</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-footer bg-transparent border-0 text-end">
+                            <a class="btn btn-sm btn-outline-danger border-0" asp-controller="CreditCard" asp-action="DeleteCard" onclick="return confirm('Bu kartı silmek istediğinize emin misiniz?')" asp-route-id="@item.Id">
+                                <i class="bx bx-trash"></i> Sil
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+</div>

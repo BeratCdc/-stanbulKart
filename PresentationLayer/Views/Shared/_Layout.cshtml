@@ -1,49 +1,61 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="light-style layout-menu-fixed">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - PresentationLayer</title>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/PresentationLayer.styles.css" asp-append-version="true" />
+    <title>Panel</title>
+    <link rel="stylesheet" href="~/sneat-1.0.0/assets/vendor/fonts/boxicons.css" />
+    <link rel="stylesheet" href="~/sneat-1.0.0/assets/vendor/css/theme-default.css" class="template-customizer-theme-css" />
+    <link rel="stylesheet" href="~/sneat-1.0.0/assets/css/demo.css" />
+    <link rel="stylesheet" href="~/sneat-1.0.0/assets/vendor/css/core.css" />
+    <link rel="stylesheet" href="~/sneat-1.0.0/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.css" />
+    <script src="~/sneat-1.0.0/assets/vendor/js/helpers.js"></script>
+    <script src="~/sneat-1.0.0/assets/js/config.js"></script>
 </head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">PresentationLayer</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - PresentationLayer - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+<body>
+    <div class="layout-wrapper layout-content-navbar">
+        <div class="layout-container">
+            <partial name="_Sidebar" />
+            <div class="layout-page">
+                <partial name="_Navbar" />
+                @RenderBody()
+                <partial name="_Footer" />
+            </div>
         </div>
-    </footer>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
-    @await RenderSectionAsync("Scripts", required: false)
+    </div>
+    <script src="~/sneat-1.0.0/assets/vendor/libs/jquery/jquery.js"></script> 
+    <script src="~/sneat-1.0.0/assets/vendor/libs/popper/popper.js"></script>
+    <script src="~/sneat-1.0.0/assets/vendor/js/bootstrap.js"></script>
+    <script src="~/sneat-1.0.0/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.js"></script>
+    <script src="~/sneat-1.0.0/assets/vendor/js/menu.js"></script>
+    <script src="~/sneat-1.0.0/assets/js/main.js"></script>
+    @RenderSection("Scripts", required: false)
+    <script>
+        function markNotificationsAsRead() {
+            var badge = $('#notificationBadge');
+
+            // Eğer ekranda kırmızı rozet varsa
+            if (badge.length > 0) {
+                // 1. Rozeti anında gizle (Kullanıcı beklemesin)
+                badge.hide();
+                $('#notificationHeaderText').text('0 Yeni Bildirim');
+
+                // 2. Arka planda DB'yi güncelle
+                $.post('/Notification/MarkAllAsRead', function (res) {
+                    if(res.success) {
+                        badge.remove(); // Başarılıysa HTML'den tamamen sil
+                        console.log("Bildirimler okundu işaretlendi.");
+                    } else {
+                        badge.show(); // Başarısız olursa rozeti geri getir
+                        console.log("İşlem başarısız oldu.");
+                    }
+                }).fail(function(xhr) {
+                    badge.show(); // Hata olursa rozeti geri getir
+                    console.log("AJAX Hatası! Durum: " + xhr.status);
+                });
+            }
+        }
+    </script>
 </body>
 </html>

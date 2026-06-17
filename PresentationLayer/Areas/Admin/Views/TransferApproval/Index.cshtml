@@ -1,0 +1,91 @@
+﻿@model List<EntitiyLayer.Entities.CardTransaction>
+@{
+    ViewData["Title"] = "Onay Bekleyen Transferler";
+}
+
+<div class="container-fluid mt-4">
+    <div class="card shadow mb-4">
+        <div class="card-header py-3 d-flex justify-content-between align-items-center">
+            <h6 class="m-0 font-weight-bold text-primary">Bekleyen Para Transferleri</h6>
+            <span class="badge badge-warning">@Model.Count İşlem Bekliyor</span>
+        </div>
+        <div class="card-body">
+
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    @TempData["SuccessMessage"]
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+            }
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    @TempData["ErrorMessage"]
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+            }
+
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover" width="100%" cellspacing="0">
+                    <thead class="thead-dark">
+                        <tr>
+                            <th>İşlem ID</th>
+                            <th>Tarih</th>
+                            <th>Gönderen Kart ID</th>
+                            <th>Alıcı Kart ID</th>
+                            <th>Tutar</th>
+                            <th class="text-center">İşlemler (Onay / Ret)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>#@item.Id</td>
+                                    <td>@item.TransactionDate.ToString("dd.MM.yyyy HH:mm")</td>
+                                    <td>@item.CardId</td>
+                                    <td>@item.ReceiverCardId</td>
+                                    <td class="font-weight-bold text-success">@item.Amount.ToString("N2") ₺</td>
+                                    <td>
+                                        <div class="d-flex justify-content-center">
+
+                                            <form asp-area="Admin" asp-controller="TransferApproval" asp-action="Approve" method="post" class="mr-2">
+                                                <input type="hidden" name="id" value="@item.Id" />
+                                                <button type="submit" class="btn btn-sm btn-success" onclick="return confirm('Bu transferi onaylamak istediğinize emin misiniz? Bakiye anında karşı tarafa geçecektir.');">
+                                                    Onayla
+                                                </button>
+                                            </form>
+
+                                            <form asp-area="Admin" asp-controller="TransferApproval" asp-action="Reject" method="post">
+                                                <input type="hidden" name="id" value="@item.Id" />
+                                                <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Bu transferi reddetmek istediğinize emin misiniz? İşlem iptal edilecek.');">
+                                                    Reddet
+                                                </button>
+                                            </form>
+
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-4">
+                                    <em>Şu anda onay bekleyen herhangi bir transfer işlemi bulunmamaktadır.</em>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

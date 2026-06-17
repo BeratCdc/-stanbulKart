@@ -1,0 +1,185 @@
+﻿<div class="container-xxl flex-grow-1 container-p-y">
+    <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light">Hesabım /</span> İşlem Geçmişi</h4>
+
+    <div class="card shadow-sm">
+        <h5 class="card-header bg-white border-bottom">Son Hareketler</h5>
+        <div class="table-responsive text-nowrap p-3">
+            <table class="table table-hover w-100" id="transactionsTable">
+                <thead>
+                    <tr>
+                        <th>Tarih</th>
+                        <th>Kart Numarası</th>
+                        <th>İşlem Tipi</th>
+                        <th>Açıklama</th>
+                        <th>Tutar</th>
+                    </tr>
+                </thead>
+                <tbody class="table-border-bottom-0">
+                </tbody>
+            </table>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" />
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+    <style>
+        /* Arama kutusunu sağa yasla ve şıklaştır */
+        .dataTables_filter {
+            text-align: right;
+            margin-bottom: 15px;
+        }
+
+            .dataTables_filter input {
+                border: 1px solid #d9dee3;
+                border-radius: 5px;
+                padding: 5px 10px;
+                outline: none;
+            }
+
+        /* Sayfalamayı (Pagination) tam ortaya al */
+        .dataTables_paginate {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+
+        /* Alt bilgiyi (showing x of x) ortala veya gizle */
+        .dataTables_info {
+            text-align: center;
+            font-size: 0.85rem;
+            color: #a1acb8;
+            margin-bottom: 5px;
+        }
+    </style>
+
+    <script>
+                $(document).ready(function () {
+            var table = $('#transactionsTable').DataTable({
+                "serverSide": true,
+                "processing": true,
+                "ajax": {
+                    "url": "/MyTransactions/GetTransactionsData",
+                    "type": "POST"
+                },
+                "language": {
+                    "url": "//cdn.datatables.net/plug-ins/1.13.6/i18n/tr.json"
+                },
+                "pageLength": 10,
+                "ordering": false,
+                "dom": '<"row"<"col-12"f>>t<"row"<"col-12"i><"col-12"p>>',
+                "columns": [
+                    {
+                        "data": "transactionDate",
+                        "render": function (data) {
+                            return '<i class="bx bx-calendar text-primary me-2"></i> ' + data;
+                        }
+                    },
+                    {
+                        "data": "cardNumber",
+                        "render": function (data) {
+                            return '<span class="fw-medium">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "transactionType",
+                        "render": function (data, type, row) {
+                            var typeValue = data ? data.toString().trim() : "";
+
+                            // İşlem tipi boşsa ama açıklama transfer içeriyorsa Transfer yap
+                            if (!typeValue && row.description && row.description.includes("Para Transferi")) {
+                                typeValue = "Transfer";
+                            }
+
+                            var typeMap = {
+                                "1": { text: "YÜKLEME", class: "bg-label-success" },
+                                "Deposit": { text: "YÜKLEME", class: "bg-label-success" },
+                                "2": { text: "HARCAMA", class: "bg-label-danger" },
+                                "Withdrawal": { text: "HARCAMA", class: "bg-label-danger" },
+                                "Tam Bilet Geçişi": { text: "TAM BİLET", class: "bg-label-danger" },
+                                "Abonman": { text: "ABONMAN", class: "bg-label-primary" },
+                                "4": { text: "ABONMAN", class: "bg-label-primary" },
+                                "Cashback": { text: "CASHBACK", class: "bg-label-warning" },
+                                "3": { text: "CASHBACK", class: "bg-label-warning" },
+                                "Transfer": { text: "TRANSFER", class: "bg-label-info" },
+                                "5": { text: "TRANSFER", class: "bg-label-info" }
+                            };
+
+                            var mapped = typeMap[typeValue] || { text: typeValue.toUpperCase() || "İŞLEM", class: "bg-label-secondary" };
+                            return '<span class="badge ' + mapped.class + '">' + mapped.text + '</span>';
+                        }
+                    },
+                    {                        
+                        "data": "description",
+                        "render": function (data, type, row) {
+                            // 1. GÜVENLİ KONTROL: Backend 'status' göndermiyorsa bile açıklamadan durumu anla!
+                            var statusCode = row.status !== undefined ? row.status : row.Status;
+                            if (statusCode === undefined) {
+                                var descStr = (data || "").toLowerCase();
+                                if (descStr.includes("reddedildi")) statusCode = 2;
+                                else if (descStr.includes("bekliyor")) statusCode = 0;
+                                else statusCode = 1;
+                            }
+
+                            var colorClass = "text-muted";
+                            var icon = "";
+
+                            if (statusCode === 0) { // Onay Bekliyor
+                                colorClass = "text-warning fw-bold";
+                                icon = '<i class="bx bx-time-five me-1"></i>';
+                            } else if (statusCode === 2) { // Reddedildi
+                                colorClass = "text-danger";
+                                icon = '<i class="bx bx-x-circle me-1"></i>';
+                            } else { // Onaylandı
+                                icon = '<i class="bx bx-check-circle text-success me-1"></i>';
+                            }
+
+                            return '<span class="' + colorClass + '">' + icon + data + '</span>';
+                        }
+                    },
+                        {
+                            "data": "amount",
+                            "render": function (data, type, row) {
+                                // 1. GÜVENLİ KONTROL (Tutar için de aynı analiz)
+                                var statusCode = row.status !== undefined ? row.status : row.Status;
+                                if (statusCode === undefined) {
+                                    var descStr = (row.description || "").toLowerCase();
+                                    if (descStr.includes("reddedildi")) statusCode = 2;
+                                    else if (descStr.includes("bekliyor")) statusCode = 0;
+                                    else statusCode = 1;
+                                }
+
+                                var color = 'text-success';
+                                var sign = '+';
+                                var style = '';
+
+                                // REDDEDİLDİ: İşareti kaldır, gri yap, üstünü çiz
+                                if (statusCode === 2) {
+                                    color = 'text-muted';
+                                    sign = '';
+                                    style = 'text-decoration: line-through; opacity: 0.5;';
+                                }
+                                // BEKLEMEDE: İşareti kaldır, sarı yap
+                                else if (statusCode === 0) {
+                                    color = 'text-warning';
+                                    sign = '';
+                                }
+                                // NORMAL HARCAMA: Kırmızı ve eksi yap
+                                else if (row.transactionType === 2 || row.transactionType === "Withdrawal") {
+                                    color = 'text-danger';
+                                    sign = '-';
+                                }
+
+                                return '<span class="' + color + ' fw-bold" style="' + style + '">' + sign + data + ' ₺</span>';
+                            }
+                        }
+                ]
+            });
+        });
+    </script>
+}

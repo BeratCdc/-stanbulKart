@@ -1,0 +1,56 @@
+﻿<div class="container mt-5">
+    <div class="card shadow-lg p-5 mx-auto" style="max-width: 600px; border-radius: 20px;">
+        <h2 class="text-center text-primary mb-4">🚇 Akıllı Geçiş & Biletleme</h2>
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success text-center font-weight-bold shadow-sm" style="border-radius:10px;">
+                ✅ @TempData["Success"]
+            </div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger text-center font-weight-bold shadow-sm" style="border-radius:10px;">
+                ❌ @TempData["Error"]
+            </div>
+        }
+
+        <form method="post">
+            <div class="form-group mb-4">
+                <label class="font-weight-bold text-muted">Kullanılacak Kartı Seçin:</label>
+                <select name="cardNumber" class="form-control form-control-lg" required>
+                    <option value="">-- Lütfen Kart Seçin --</option>
+                    @if (ViewBag.UserCards != null)
+                    {
+                        foreach (var card in ViewBag.UserCards)
+                        {
+                            <option value="@card.CardNumber">@card.CardName (Bakiye: @card.Balance ₺)</option>
+                        }
+                    }
+                </select>
+            </div>
+
+            <div class="d-flex justify-content-between gap-3">
+                <button type="submit" asp-action="Pass" asp-controller="Simulator" class="btn btn-success btn-lg w-50 mr-2 shadow-sm">
+                    Geçiş Yap (15 TL)
+                </button>
+
+                <button type="submit" asp-action="GenerateTicket" asp-controller="Simulator" class="btn btn-outline-primary btn-lg w-50 shadow-sm">
+                    QR Bilet Üret
+                </button>
+            </div>
+        </form>
+
+        @if (ViewBag.QrCodeImage != null)
+        {
+            <div class="mt-5 p-4 border rounded text-center" style="background-color: #f8f9fa;">
+                <h5 class="text-success mb-3">🎫 Biletiniz Hazır!</h5>
+                <img src="@ViewBag.QrCodeImage" alt="QR Bilet" class="img-fluid border p-2 bg-white" style="max-width: 200px; border-radius:15px;" />
+                <br />
+                <a href="@ViewBag.QrCodeImage" download="Belbim_Bilet_@ViewBag.GeneratedCardNumber .png" class="btn btn-dark mt-4 shadow">
+                    ⬇️ Resmi Cihazıma İndir
+                </a>
+            </div>
+        }
+    </div>
+</div>

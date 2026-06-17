@@ -1,0 +1,82 @@
+﻿@model List<BusinessLayer.DTOs.RoleMenuAssignDto>
+@{
+    ViewData["Title"] = "Rol Yetkilendirme";
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+    <h4 class="fw-bold py-3 mb-4">
+        <span class="text-muted fw-light">Rol Yönetimi /</span> Yetki Atama
+    </h4>
+
+    <div class="row justify-content-center">
+        <div class="col-xl-10">
+            <div class="card shadow-sm">
+                <div class="card-header bg-label-primary border-bottom mb-4">
+                    <h5 class="card-title mb-0 text-primary">
+                        <i class="bx bx-shield-quarter me-2"></i> Yetkilendirme Matrisi
+                    </h5>
+                </div>
+
+                <div class="card-body">
+                    <form method="post">
+                        <input type="hidden" name="roleId" value="@ViewBag.RoleId" />
+
+                        <div class="row g-4">
+                            @for (int i = 0; i < Model.Count; i++)
+                            {
+                                <div class="col-md-6 col-lg-4">
+                                    <div class="border rounded p-3 h-100 hover-shadow transition-all">
+
+                                        <input type="hidden" asp-for="@Model[i].MenuId" />
+                                        <input type="hidden" asp-for="@Model[i].MenuTitle" />
+                                        <input type="hidden" asp-for="@Model[i].Area" />
+
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div class="d-flex flex-column">
+                                                <span class="fw-semibold mb-1 text-heading">@Model[i].MenuTitle</span>
+                                                @{
+                                                    // Alanlara göre renkli rozet (Admin ise kırmızı, User ise mavi)
+                                                    string badgeClass = Model[i].Area == "Admin" ? "bg-label-danger" : "bg-label-info";
+                                                }
+                                                <span class="badge @badgeClass" style="width: fit-content;">@Model[i].Area Paneli</span>
+                                            </div>
+
+                                            <div class="form-check form-switch mb-0">
+                                                <input type="checkbox" asp-for="@Model[i].IsAssigned" class="form-check-input" style="width: 2.5em; height: 1.25em; cursor: pointer;" />
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            }
+                        </div>
+
+                        <hr class="my-4" />
+
+                        <div class="d-flex justify-content-end gap-2">
+                            <a href="/Admin/Role/Index" class="btn btn-outline-secondary">
+                                <i class="bx bx-x me-1"></i> Vazgeç
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bx bx-save me-1"></i> Yetkileri Kaydet
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .transition-all {
+        transition: all 0.2s ease-in-out;
+    }
+
+    .hover-shadow:hover {
+        box-shadow: 0 0.25rem 1rem rgba(161, 172, 184, 0.45);
+        border-color: #696cff !important; /* Temanın ana mor/mavi rengi */
+        transform: translateY(-2px);
+    }
+</style>

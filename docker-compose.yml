@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  # API Servisimiz
+  webapi_service:
+    build:
+      context: .
+      dockerfile: WebApi/Dockerfile
+    ports:
+      - "5001:80"
+    networks:
+      - belbim_net
+
+  # Web Arayüz Servisimiz
+  ui_service:
+    build:
+      context: .
+      dockerfile: PresentationLayer/Dockerfile
+    ports:
+      - "5000:80"
+    environment:
+      - ApiSettings__BaseUrl=http://webapi_service # İç ağdan haberleşme
+    depends_on:
+      - webapi_service
+    networks:
+      - belbim_net
+
+networks:
+  belbim_net:
+    driver: bridge

@@ -1,0 +1,51 @@
+From: Belbim =?utf-8?q?=C4=B0stanbulkart?= "(Test)" <test@belbim.com>
+Date: Mon, 20 Apr 2026 10:19:10 +0300
+Subject: =?utf-8?b?R8O8dmVubGlrOiDFnmlmcmUgU8SxZsSxcmxhbWE=?= Talebi
+Message-Id: <O31TPAQ22TU4.7S192VSDXT961@stj-pc-42>
+To: cdcbrt@gmail.com
+MIME-Version: 1.0
+Content-Type: text/html; charset=utf-8
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Şifre Sıfırlama Talebi</title>
+</head>
+<body style="margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f3f4f6;">
+    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #f3f4f6; padding: 40px 20px;">
+        <tr>
+            <td align="center">
+                <table width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width: 600px; background-color: #ffffff; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); overflow: hidden;">
+                    <tr>
+                        <td style="background-color: #0056b3; padding: 30px; text-align: center;">
+                            <h1 style="color: #ffffff; margin: 0; font-size: 24px; letter-spacing: 1px;">Kullanıcı İşlemleri</h1>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 40px 30px; text-align: center;">
+                            <h2 style="color: #333333; margin-top: 0; font-size: 20px;">Şifre Sıfırlama Talebi</h2>
+                            <p style="color: #666666; font-size: 16px; line-height: 1.6; margin-bottom: 30px;">
+                                Hesabınızın şifresini sıfırlamak için bir talep aldık. İşleminize devam etmek ve yeni şifrenizi belirlemek için aşağıdaki butona tıklayabilirsiniz.
+                            </p>
+                            <a href="https://localhost:7194/Account/ResetPassword?token=26ddee02-671b-4f21-86ab-059d9cf88e4c" style="background-color: #0056b3; color: #ffffff; text-decoration: none; padding: 14px 30px; border-radius: 5px; font-weight: bold; display: inline-block; font-size: 16px; transition: background-color 0.3s;">Şifremi Sıfırla</a>
+
+                            <p style="color: #999999; font-size: 14px; margin-top: 30px; line-height: 1.5;">
+                                Eğer bu talebi siz yapmadıysanız, lütfen bu e-postayı dikkate almayın. <br>Bu bağlantının süresi güvenlik amacıyla <strong>15 dakika</strong> içinde dolacaktır.
+                            </p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="background-color: #f9fafb; padding: 20px; text-align: center; border-top: 1px solid #eeeeee;">
+                            <p style="color: #aaaaaa; font-size: 12px; margin: 0;">
+                                &copy; 2026 Tüm Hakları Saklıdır.
+                            </p>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>

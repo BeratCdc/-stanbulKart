@@ -1,0 +1,114 @@
+﻿@model List<EntitiyLayer.Entities.Notification>
+@{
+    ViewData["Title"] = "Tüm Bildirimlerim";
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+    <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light">Bildirimler /</span> Tüm Geçmiş</h4>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-primary d-flex justify-content-between align-items-center rounded-top p-3">
+            <h5 class="mb-0 text-white"><i class="bx bx-bell me-2"></i>Bildirim Geçmişim</h5>
+        </div>
+
+        <div class="table-responsive text-nowrap p-3">
+            <table class="table table-hover align-middle w-100" id="notificationTable">
+                <thead>
+                    <tr>
+                        <th>Tarih</th>
+                        <th>Başlık</th>
+                        <th>Tür</th>
+                        <th>Durum</th>
+                        <th>İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        // Okunmamışları kalın yap
+                        var rowClass = item.IsRead ? "" : "table-active fw-bold";
+                        <tr id="row-@item.Id" class="@rowClass">
+                            <td data-sort="@item.CreatedDate.ToString("yyyy-MM-dd HH:mm:ss")">
+                                @item.CreatedDate.ToString("dd MMM yyyy HH:mm")
+                            </td>
+                            <td>
+                                @if (!string.IsNullOrEmpty(item.ActionUrl))
+                                {
+                                    <a href="/Notification/AllNotifications/@item.Id" class="text-body fw-semibold">@item.Title</a>
+                                }
+                                else
+                                {
+                                    @item.Title
+                                }
+                            </td>
+                            <td>
+                                @if (item.NotificationType == "success")
+                                {
+                                    <span class="badge bg-label-success"><i class="bx bx-check-circle"></i> Başarılı</span>
+                                }
+                                else if (item.NotificationType == "error")
+                                {
+                                    <span class="badge bg-label-danger"><i class="bx bx-x-circle"></i> Hata</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-label-info"><i class="bx bx-info-circle"></i> Bilgi</span>
+                                }
+                            </td>
+                            <td>
+                                @if (item.IsRead)
+                                {
+                                    <span class="badge bg-secondary">Okundu</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">Yeni</span>
+                                }
+                            </td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-danger" onclick="deleteNotification(@item.Id)">
+                                    <i class="bx bx-trash"></i> Sil
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" />
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            // Tabloyu DataTables'a çeviriyoruz
+            $('#notificationTable').DataTable({
+                "language": { "url": "//cdn.datatables.net/plug-ins/1.13.6/i18n/tr.json" },
+                "order": [[0, "desc"]] // İlk kolona (Tarih) göre azalan sırala
+            });
+        });
+
+        // AJAX ile Dapper Silme İşlemi
+        function deleteNotification(id) {
+            if (confirm('Bu bildirimi kalıcı olarak silmek istediğinize emin misiniz?')) {
+                $.post('/Notification/DeleteNotification/' + id, function (res) {
+                    if (res.success) {
+                        // Başarılıysa sayfayı yenilemeden DataTables'dan satırı sil
+                        var table = $('#notificationTable').DataTable();
+                        table.row($('#row-' + id)).remove().draw();
+
+                        // İstersen sağ alttan SweetAlert ile "Silindi" uyarısı da verebilirsin
+                    } else {
+                        alert(res.message || "Silme işlemi sırasında bir hata oluştu.");
+                    }
+                }).fail(function() {
+                    alert("Sunucuya ulaşılamadı.");
+                });
+            }
+        }
+    </script>
+}

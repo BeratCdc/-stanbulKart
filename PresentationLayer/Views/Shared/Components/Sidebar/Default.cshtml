@@ -1,0 +1,23 @@
+﻿@model List<EntitiyLayer.Entities.Menu>
+
+@if (Model != null && Model.Any())
+{
+    foreach (var item in Model)
+    {
+        <li class="menu-item">
+            <a href="@item.Url" class="menu-link">
+                <i class="menu-icon tf-icons @item.Icon"></i>
+                <div>@item.Title</div>
+            </a>
+        </li>
+    }
+}
+else
+{
+    <li class="menu-item">
+        <a href="#" class="menu-link text-muted">
+            <i class="menu-icon tf-icons bx bx-error-circle"></i>
+            <div>Menü Bulunamadı</div>
+        </a>
+    </li>
+}

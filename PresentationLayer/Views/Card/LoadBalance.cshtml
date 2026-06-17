@@ -1,0 +1,136 @@
+﻿@model PresentationLayer.Models.DepositViewModel;
+@{
+    ViewData["Title"] = "LoadBalance";
+}
+<!-- Layout wrapper -->
+<div class="content-wrapper">
+    <div class="container-xxl flex-grow-1 container-p-y">
+        <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light">Kartlar / </span>Bakiye Yükleme Sayfası</h4>
+        <div class="row">
+            <div class="col-xl">
+                <div class="card mb-4">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Bakiye Yükleme Sayfası</h5>
+                    </div>
+                    <div class="card-body">
+                        @if (TempData["SuccessMessage"] != null)
+                        {
+                            <div class="alert alert-success d-flex align-items-center" role="alert">
+                                <i class="bx bx-check-circle me-2 fs-4"></i>
+                                <div>@TempData["SuccessMessage"]</div>
+                            </div>
+                        }
+                        @if (TempData["ErrorMessage"] != null)
+                        {
+                            <div class="alert alert-danger d-flex align-items-center" role="alert">
+                                <i class="bx bx-error-circle me-2 fs-4"></i>
+                                <div>@TempData["ErrorMessage"]</div>
+                            </div>
+                        }
+
+                        <form asp-controller="Card" asp-action="LoadBalance" method="post">
+
+                            <div class="mb-4">
+                                <label class="form-label text-primary fw-bold">Yüklenecek Kartı Seçin</label>
+                                <select name="istanbulKartId" class="form-select form-select-lg" required>
+                                    <option value="">-- Kart Seçiniz --</option>
+                                    @if (ViewBag.UserCards != null)
+                                    {
+                                        foreach (var card in ViewBag.UserCards)
+                                        {
+                                            <option value="@card.Id">@card.CardName (@card.CardNumber)</option>
+                                        }
+                                    }
+                                </select>
+                                <span asp-validation-for="IstanbulKartId" class="text-danger fw-bold mt-1 d-block"></span>
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label text-success fw-bold">Ödeme Yapılacak Kredi Kartı</label>
+                                <select name="creditCardId" class="form-select form-select-lg border-success" required>
+                                    <option value="">-- Kredi Kartı Seçiniz --</option>
+                                    @if (ViewBag.CreditCards != null)
+                                    {
+                                        foreach (var creditCard in ViewBag.CreditCards)
+                                        {
+                                            <option value="@creditCard.Id">@creditCard.CardAlias (@creditCard.EncryptedCardNumber)</option>
+                                        }
+                                    }
+                                </select>
+                                <span asp-validation-for="CreditCardId" class="text-danger fw-bold mt-1 d-block"></span>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label text-primary fw-bold">Hızlı Tutar Seçimi</label>
+                                <div class="d-flex gap-2 mb-3">
+                                    <button type="button" class="btn btn-outline-secondary amount-btn" data-val="50">50 TL</button>
+                                    <button type="button" class="btn btn-outline-secondary amount-btn" data-val="100">100 TL</button>
+                                    <button type="button" class="btn btn-outline-secondary amount-btn" data-val="200">200 TL</button>
+                                    <button type="button" class="btn btn-outline-secondary amount-btn" data-val="300">300 TL</button>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label text-primary fw-bold">Yüklenecek Tutar</label>
+                                <input type="text" id="displayAmount" class="form-control form-control-lg text-end" placeholder="0,00 TL" required autocomplete="off" />
+
+                                <input type="hidden" id="realAmount" name="amount" required />
+                                <span asp-validation-for="Amount" class="text-danger fw-bold mt-1 d-block"></span>
+                            </div>
+                            <button type="submit" class="btn btn-info btn-lg w-100">Bakiyeyi Yükle</button>
+                        </form>
+                        @section Scripts 
+                        {
+                            <script>
+                                document.addEventListener("DOMContentLoaded", function () {
+                                    const displayInput = document.getElementById("displayAmount");
+                                    const hiddenInput = document.getElementById("realAmount");
+                                    const buttons = document.querySelectorAll(".amount-btn");
+
+                                    // Parayı "100,00 TL" formatına çeviren ve gizli inputu dolduran fonksiyon
+                                    function formatCurrency(value) {
+                                        // Sadece rakamları ve virgülü al (Harfleri temizle)
+                                        let cleanValue = value.toString().replace(/[^0-9,]/g, '');
+                                        if (!cleanValue) return "";
+
+                                        // Virgülü noktaya çevir ki JavaScript matematiği anlasın
+                                        let numericValue = parseFloat(cleanValue.replace(',', '.'));
+                                        if (isNaN(numericValue)) return "";
+
+                                        // 1. Backend'e gidecek saf sayıyı gizli inputa yaz (Örn: 100,00 -> C# için virgüllü string)
+                                        hiddenInput.value = numericValue.toString().replace('.', ',');
+
+                                        // 2. Ekrana gösterilecek süslü metni döndür
+                                        return numericValue.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " TL";
+                                    }
+
+                                    // Hızlı butonlara tıklama olayı
+                                    buttons.forEach(btn => {
+                                        btn.addEventListener("click", function () {
+                                            let val = this.getAttribute("data-val");
+                                            displayInput.value = formatCurrency(val);
+                                        });
+                                    });
+
+                                    // Kullanıcı inputtan çıkınca (blur) otomatik formatla
+                                    displayInput.addEventListener("blur", function () {
+                                        this.value = formatCurrency(this.value);
+                                    });
+
+                                    // Kullanıcı yazarken harf girmesini engelle
+                                    displayInput.addEventListener("input", function () {
+                                        let cleanValue = this.value.replace(/[^0-9,]/g, '');
+                                        this.value = cleanValue;
+                                    });
+                                });
+                            </script>
+                        }
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="content-backdrop fade"></div>
+</div>
+<!-- Overlay -->
+<div class="layout-overlay layout-menu-toggle"></div>
